@@ -1,32 +1,19 @@
 {
-  "name": "Marcas boas e ruins",
+  "name": "Marcas Boas e Ruins",
   "short_name": "Marcas",
-  "description": "Lista do casal de marcas boas e ruins",
-  "lang": "pt-BR",
+  "description": "As marcas boas e ruins do casal, em listas compartilhadas.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#2B1A2E",
+  "theme_color": "#2B1A2E",
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Adicionar produto", "short_name": "Adicionar", "url": "./?novo=1", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Marcas boas", "short_name": "Boas", "url": "./?aba=good", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Marcas ruins", "short_name": "Ruins", "url": "./?aba=bad", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }
