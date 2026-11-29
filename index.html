@@ -93,6 +93,14 @@ main{padding:8px 16px}
 .fab{position:fixed;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));width:62px;height:62px;border-radius:20px;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.28)}
 .fab svg{width:28px;height:28px}
 
+.hh{font-size:1.05rem;margin:22px 0 10px}
+#home{padding:8px 16px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c,var(--plum))}
+.mbtn span{font-size:1.6rem}.mbtn small{color:var(--muted)}
+.hcard{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--c)}
+.hcard small{color:var(--muted)}
+.hb{font-size:.75rem;font-weight:700;color:var(--c)}
 .overlay{position:fixed;inset:0;background:rgba(10,5,12,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--bg);width:100%;max-width:520px;max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom));animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
@@ -149,6 +157,9 @@ main{padding:8px 16px}
 <div id="app" class="hidden">
   <header>
     <div class="top">
+      <button class="iconbtn lv" id="goHome" aria-label="Voltar ao início">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
       <button class="listbtn" id="openLists" aria-label="Trocar ou compartilhar lista">
         <small>Lista · toque para trocar ou compartilhar</small>
         <b id="listName">—</b>
@@ -160,7 +171,7 @@ main{padding:8px 16px}
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2" fill="#2B1A2E"/><circle cx="15" cy="12" r="2" fill="#2B1A2E"/><circle cx="8" cy="17" r="2" fill="#2B1A2E"/></svg>
       </button>
     </div>
-    <div class="tabs">
+    <div class="tabs lv">
       <button class="tab good on" data-t="good">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3zM7 11l4-8a2.5 2.5 0 0 1 2.5 2.5V9H19a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.8 20H7"/></svg>
         <span>Boas</span><span class="n" id="nGood"></span>
@@ -176,11 +187,12 @@ main{padding:8px 16px}
     </div>
   </header>
 
-  <div class="tools"><input class="search" id="search" type="search" placeholder="Buscar em todas as abas"></div>
-  <div class="chips" id="chips"></div>
-  <main id="content"></main>
+  <div class="tools lv"><input class="search" id="search" type="search" placeholder="Buscar em todas as abas"></div>
+  <div class="chips lv" id="chips"></div>
+  <section id="home" class="hidden"></section>
+  <main id="content" class="lv"></main>
 
-  <button class="fab" id="fab" aria-label="Adicionar produto">
+  <button class="fab lv" id="fab" aria-label="Adicionar produto">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
   </button>
 </div>
@@ -232,7 +244,7 @@ const me = () => user.displayName || user.email;
 const fmt = (ts, time) => { const d = ts?.toDate ? ts.toDate() : null; if(!d) return ""; return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}) + (time ? " " + d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}) : ""); };
 const stars = n => n ? "★".repeat(n) + "☆".repeat(5-n) : "";
 
-let user=null, lists=[], listId=null, items=[], tab="good", catFilter="", q="";
+let user=null, lists=[], listId=null, items=[], tab="good", view="home", catFilter="", q="";
 let unsubLists=null, unsubItems=null, signup=false, deferred=null;
 
 /* ---------- tema ---------- */
@@ -320,7 +332,7 @@ function startLists(){
     render();
     if(!startLists.init){
       startLists.init = true;
-      if(TYPES.includes(P.get("aba"))){ tab=P.get("aba"); render(); }
+      if(TYPES.includes(P.get("aba"))){ tab=P.get("aba"); view="list"; render(); }
       if(P.get("novo")) setTimeout(()=>openItem(null),300);
     }
   }, e => console.error(e));
@@ -375,6 +387,10 @@ function render(){
   $("#nGood").textContent = items.filter(i=>i.type==="good").length;
   $("#nBad").textContent = items.filter(i=>i.type==="bad").length;
   $("#nTry").textContent = items.filter(i=>i.type==="try").length;
+  const home = view==="home";
+  $("#home").classList.toggle("hidden",!home);
+  document.querySelectorAll(".lv").forEach(e=>e.classList.toggle("hidden",home));
+  if(home){ renderHome(); return; }
 
   const base = q ? items : items.filter(i=>i.type===tab);
   const cats = grouped(base).map(g=>g[0]);
@@ -414,11 +430,46 @@ function render(){
     </section>`).join("");
   $("#content").querySelectorAll(".item").forEach(b=>b.onclick=()=>openItem(items.find(i=>i.id===b.dataset.id)));
 }
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{ tab=b.dataset.t; catFilter=""; render(); });
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{ tab=b.dataset.t; catFilter=""; view="list"; render(); });
 $("#search").oninput = e => { q=e.target.value; render(); };
 $("#fab").onclick = () => listId ? openItem(null) : openLists(true);
 $("#openLists").onclick = $("#openLists2").onclick = () => openLists(false);
 $("#openSet").onclick = openSettings;
+$("#goHome").onclick = () => { view="home"; q=""; $("#search").value=""; render(); scrollTo(0,0); };
+
+/* ---------- tela de início ---------- */
+function renderHome(){
+  const l=curList(), cnt=t=>items.filter(i=>i.type===t).length;
+  const ts=i=>i.createdAt?.toMillis?.() ?? Date.now();
+  const rec=t=>items.filter(i=>i.type===t).sort((a,b)=>ts(b)-ts(a)).slice(0,5);
+  const g=rec("good"), b=rec("bad"), mix=[];
+  for(let k=0;k<5;k++){ if(g[k]) mix.push(g[k]); if(b[k]) mix.push(b[k]); }
+  const card=i=>`<button class="hcard" data-id="${i.id}" style="--c:var(--${i.type})">
+      <span class="hb">${TE[i.type]} ${i.type==="good"?"Marca boa":"Marca ruim"}</span>
+      <b>${esc(i.name)}</b>
+      <small>${emo(i.category)} ${esc(i.category||"Sem categoria")}${i.note?" · "+esc(i.note):""}</small>
+      <small>${esc(i.addedByName||"")}${fmt(i.createdAt)?" · "+fmt(i.createdAt):""}</small></button>`;
+  $("#home").innerHTML = `
+    <h2 class="hh">Menu</h2>
+    <div class="menu">
+      <button class="mbtn" data-go="good" style="--c:var(--good)"><span>👍</span><b>Marcas boas</b><small>${cnt("good")} produtos</small></button>
+      <button class="mbtn" data-go="bad" style="--c:var(--bad)"><span>👎</span><b>Marcas ruins</b><small>${cnt("bad")} produtos</small></button>
+      <button class="mbtn" data-go="try" style="--c:var(--try)"><span>⭐</span><b>Para provar</b><small>${cnt("try")} produtos</small></button>
+      <button class="mbtn" data-act="add"><span>➕</span><b>Adicionar produto</b></button>
+      <button class="mbtn" data-act="lists"><span>👥</span><b>Listas e compartilhar</b></button>
+      <button class="mbtn" data-act="set"><span>⚙️</span><b>Configurações</b></button>
+    </div>
+    <h2 class="hh">Últimas marcas adicionadas</h2>
+    ${!l ? `<div class="empty"><b>Você ainda não tem uma lista</b>Toque em “Listas e compartilhar” para criar uma ou entrar com um código.</div>`
+      : mix.length ? mix.map(card).join("") : `<div class="empty"><b>Nada adicionado ainda</b>Toque em “Adicionar produto” para começar.</div>`}`;
+  $("#home").querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>{ tab=x.dataset.go; catFilter=""; view="list"; render(); scrollTo(0,0); });
+  $("#home").querySelectorAll("[data-act]").forEach(x=>x.onclick=()=>{
+    const a=x.dataset.act;
+    if(a==="add") listId ? openItem(null) : openLists(true);
+    else if(a==="lists") openLists(false); else openSettings();
+  });
+  $("#home").querySelectorAll(".hcard").forEach(x=>x.onclick=()=>openItem(items.find(i=>i.id===x.dataset.id)));
+}
 
 /* ---------- modais ---------- */
 function closeModal(){ $("#modal").innerHTML=""; }
